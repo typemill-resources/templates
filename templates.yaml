@@ -1,0 +1,13 @@
+name: Templates plugin
+version: 1.0.0
+description: Create your own content templates or fetch templates from our template server. 
+author: Sebastian Schürmanns
+homepage: https://trendschau.net
+license: BUSINESS
+
+metatabs:
+  templates:
+    fields:
+      templatetitle:
+        type: text
+        label:  'Template Title'
