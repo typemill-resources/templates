@@ -124,6 +124,11 @@ class Templates extends Plugin
 	private function scanLocalTemplateFolder($folderPath, $contentTree = [])
 	{
 	    # Use a safer function to get folder contents
+	    if(!is_dir($folderPath))
+	    {
+	    	return [];
+	    }
+
 	    $folderContent = array_diff(scandir($folderPath), array('..', '.'));
 
 	    foreach ($folderContent as $item)
