@@ -11,6 +11,7 @@ use \Typemill\Models\Navigation;
 use \Typemill\Models\StorageWrapper;
 use \Typemill\Models\Validation;
 use \Typemill\Models\License;
+use \Typemill\Static\Translations;
 
 class Templates extends Plugin
 {
@@ -21,6 +22,8 @@ class Templates extends Plugin
 	protected $storage;
 
 	protected $error;
+
+	protected $message;
 	
 	public static function setPremiumLicence()
 	{
@@ -482,53 +485,52 @@ class Templates extends Plugin
 				return false;
 			}
 
-			curl_close($curl);
-		}
-		else
+	}
+	else
+	{
+
+        $options = array(
+            'http' => array(
+                'method' => 'GET',
+                'ignore_errors' => true,
+                'header' => "Accept: application/json\r\n" .
+                            "Authorization: Bearer $token\r\n" .
+                            "Connection: close\r\n",
+            )
+        );
+
+		$context = stream_context_create($options);
+
+		$serviceResponse = file_get_contents($url, false, $context);
+
+		if ($serviceResponse === FALSE)
 		{
+		    if (!empty($http_response_header))
+		    {
+		        list($version, $status_code, $msg) = explode(' ', $http_response_header[0], 3);
+		        
+				$this->message 	= Translations::translate('We got an error from file_get_contents: ') . $status_code . ' ' . $msg;
+		    }
+		    else
+		    {
+				$this->message 	= Translations::translate('No HTTP response received or file_get_contents is blocked.');
+		    }
 
-	        $options = array(
-	            'http' => array(
-	                'method' => 'GET',
-	                'ignore_errors' => true,
-	                'header' => "Accept: application/json\r\n" .
-	                            "Authorization: Bearer $token\r\n" .
-	                            "Connection: close\r\n",
-	            )
-	        );
-
-			$context = stream_context_create($options);
-
-			$serviceResponse = file_get_contents($url, false, $context);
-
-			if ($serviceResponse === FALSE)
-			{
-			    if (!empty($http_response_header))
-			    {
-			        list($version, $status_code, $msg) = explode(' ', $http_response_header[0], 3);
-			        
-					$this->message 	= Translations::translate('We got an error from file_get_contents: ') . $status_code . ' ' . $msg;
-			    }
-			    else
-			    {
-					$this->message 	= Translations::translate('No HTTP response received or file_get_contents is blocked.');
-			    }
-
-				return false;
-			}
+			return false;
 		}
+	}
 
-		$data = json_decode($serviceResponse,true);
+	$data = json_decode($serviceResponse,true);
 
-		if(!isset($data['templates']))
-		{
-			$response->getBody()->write(json_encode([
-				'message' 	=> "no templates returned",
-				'data'		=> $data
-			]));
+	if(!isset($data['templates']))
+	{
+		$response->getBody()->write(json_encode([
+			'message' 	=> "no templates returned",
+			'data'		=> $data
+		]));
 
-			return $response->withHeader('Content-Type', 'application/json')->withStatus(422);			
-		}
+		return $response->withHeader('Content-Type', 'application/json')->withStatus(422);			
+	}
 
 		$response->getBody()->write(json_encode([
 			'templates' 	=> $data['templates'],
@@ -628,52 +630,52 @@ class Templates extends Plugin
 				return false;
 			}
 
-			curl_close($curl);
-		}
-		else
+	}
+	else
+	{
+
+        $options = array(
+            'http' => array(
+                'method' => 'GET',
+                'ignore_errors' => true,
+                'header' => "Accept: application/json\r\n" .
+                            "Authorization: Bearer $token\r\n" .
+                            "Connection: close\r\n",
+            )
+        );
+
+		$context = stream_context_create($options);
+
+		$serviceResponse = file_get_contents($url, false, $context);
+
+		if ($serviceResponse === FALSE)
 		{
+		    if (!empty($http_response_header))
+		    {
+		        list($version, $status_code, $msg) = explode(' ', $http_response_header[0], 3);
+		        
+				$this->message 	= Translations::translate('We got an error from file_get_contents: ') . $status_code . ' ' . $msg;
+		    }
+		    else
+		    {
+				$this->message 	= Translations::translate('No HTTP response received or file_get_contents is blocked.');
+		    }
 
-	        $options = array(
-	            'http' => array(
-	                'method' => 'GET',
-	                'ignore_errors' => true,
-	                'header' => "Accept: application/json\r\n" .
-	                            "Authorization: Bearer $token\r\n" .
-	                            "Connection: close\r\n",
-	            )
-	        );
-
-			$context = stream_context_create($options);
-
-			$serviceResponse = file_get_contents($url, false, $context);
-
-			if ($serviceResponse === FALSE)
-			{
-			    if (!empty($http_response_header))
-			    {
-			        list($version, $status_code, $msg) = explode(' ', $http_response_header[0], 3);
-			        
-					$this->message 	= Translations::translate('We got an error from file_get_contents: ') . $status_code . ' ' . $msg;
-			    }
-			    else
-			    {
-					$this->message 	= Translations::translate('No HTTP response received or file_get_contents is blocked.');
-			    }
-
-				return false;
-			}
+			return false;
 		}
+	}
 
-		$data = json_decode($serviceResponse,true);
+	$data = json_decode($serviceResponse,true);
 
-		if(!isset($data['template']))
-		{
-			$response->getBody()->write(json_encode([
-				'message' 	=> "no templates returned" . $data,
-			]));
+	if(!isset($data['template']))
+	{
+		$response->getBody()->write(json_encode([
+			'message' 	=> "no templates returned",
+			'data' 		=> $data,
+		]));
 
-			return $response->withHeader('Content-Type', 'application/json')->withStatus(422);			
-		}
+		return $response->withHeader('Content-Type', 'application/json')->withStatus(422);			
+	}
 
 		$markdown 		= $data['template'];
 
